@@ -102,20 +102,50 @@ CITIES = [
 ]
 
 DIRECTION_COLORS = {
-    "ленинград": "#2e7d32",
-    "савёлов": "#f9a825",
-    "савелов": "#f9a825",
-    "ярослав": "#6d4c41",
-    "горьков": "#c62828",
-    "казан": "#ad1457",
-    "рязан": "#6a1b9a",
-    "павелец": "#00838f",
-    "курск": "#ef6c00",
-    "киев": "#1565c0",
-    "смоленск": "#283593",
-    "белорус": "#283593",
-    "риж": "#00897b",
+    "Ленинградское направление": "#2e7d32",
+    "Савёловское направление": "#f9a825",
+    "Ярославское направление": "#6d4c41",
+    "Горьковское направление": "#c62828",
+    "Казанское направление": "#ad1457",
+    "Рязанское направление": "#6a1b9a",
+    "Павелецкое направление": "#00838f",
+    "Курское направление": "#ef6c00",
+    "Киевское направление": "#1565c0",
+    "Смоленское направление": "#283593",
+    "Рижское направление": "#00897b",
 }
+DIRECTION_KEYS = {
+    "ленинград": "Ленинградское направление",
+    "октябрьск": "Ленинградское направление",
+    "савелов": "Савёловское направление",
+    "ярослав": "Ярославское направление",
+    "горьков": "Горьковское направление",
+    "транссиб": "Горьковское направление",
+    "казан": "Казанское направление",
+    "рязан": "Рязанское направление",
+    "павелец": "Павелецкое направление",
+    "курск": "Курское направление",
+    "киев": "Киевское направление",
+    "смоленск": "Смоленское направление",
+    "белорус": "Смоленское направление",
+    "усов": "Смоленское направление",
+    "риж": "Рижское направление",
+    "дрезн": "Горьковское направление",
+}
+DROP_RAIL_MARKERS = (
+    "малое кольцо",
+    "большое кольцо",
+    "московское центральное кольцо",
+    "мцк",
+    "бмо",
+    "алексеевск",
+    "соединительная линия",
+    "соединительная ветвь",
+    "мцд",
+    "ссв ",
+)
+LENINGRAD_SEEDS = ((37.448, 55.934), (36.987, 56.191), (36.697, 56.342))
+SNAP_DEGREES = 0.007
 
 
 def http_json(url: str, data: bytes | None = None, timeout: int = 90) -> dict:
@@ -480,11 +510,112 @@ def fetch_cities() -> list[dict]:
 
 
 def direction_color(name: str) -> str:
+    return DIRECTION_COLORS.get(name, "#455a64")
+
+
+def canonical_rail_name(name: str) -> str | None:
     lowered = normalize_name(name)
-    for key, color in DIRECTION_COLORS.items():
+    if any(marker in lowered for marker in DROP_RAIL_MARKERS):
+        return None
+    if name in DIRECTION_COLORS:
+        return name
+    for key, direction in DIRECTION_KEYS.items():
         if key in lowered:
-            return color
-    return "#455a64"
+            return direction
+    if lowered in {"", "железная дорога"}:
+        return "Железная дорога"
+    return "Железная дорога"
+
+
+def line_parts(geom) -> list[LineString]:
+    if geom is None or geom.is_empty:
+        return []
+    if geom.geom_type == "LineString":
+        return [geom]
+    if geom.geom_type == "MultiLineString":
+        return [part for part in geom.geoms if not part.is_empty]
+    if geom.geom_type == "GeometryCollection":
+        parts: list[LineString] = []
+        for part in geom.geoms:
+            parts.extend(line_parts(part))
+        return parts
+    return []
+
+
+def merge_rail_lines(lines: list[LineString]) -> list[LineString]:
+    if not lines:
+        return []
+    merged = linemerge(MultiLineString(lines)) if len(lines) > 1 else lines[0]
+    simplified = merged.simplify(0.0012, preserve_topology=True)
+    return [geom for geom in line_parts(simplified) if geom.length >= 0.01]
+
+
+def assign_unnamed_tracks(
+    named: dict[str, list[LineString]],
+    unnamed: list[LineString],
+    ring_lines: list[LineString],
+) -> dict[str, list[LineString]]:
+    kept = {name: list(lines) for name, lines in named.items()}
+    pending = list(unnamed)
+    seeds = [Point(lon, lat) for lon, lat in LENINGRAD_SEEDS]
+    leningrad_seeds = []
+    rest = []
+    for line in pending:
+        if line.centroid.y > 55.88 and min(line.distance(seed) for seed in seeds) < 0.02:
+            leningrad_seeds.append(line)
+        else:
+            rest.append(line)
+    kept.setdefault("Ленинградское направление", []).extend(leningrad_seeds)
+    pending = rest
+    ring = unary_union(ring_lines) if ring_lines else None
+
+    for _ in range(12):
+        unions = {name: unary_union(lines) for name, lines in kept.items() if lines}
+        next_pending = []
+        attached = False
+        for line in pending:
+            best_name = None
+            best_distance = 1e9
+            for name, geom in unions.items():
+                distance = line.distance(geom)
+                if distance < best_distance:
+                    best_distance = distance
+                    best_name = name
+            ring_distance = line.distance(ring) if ring is not None else 1e9
+            if best_name and best_distance <= SNAP_DEGREES and best_distance <= ring_distance + 0.001:
+                kept.setdefault(best_name, []).append(line)
+                attached = True
+            else:
+                next_pending.append(line)
+        pending = next_pending
+        if not attached:
+            break
+    return kept
+
+
+def railways_from_named_lines(grouped: dict[str, list[LineString]]) -> dict:
+    named: dict[str, list[LineString]] = {name: [] for name in DIRECTION_COLORS}
+    unnamed: list[LineString] = []
+    rings: list[LineString] = []
+    for raw_name, lines in grouped.items():
+        canonical = canonical_rail_name(raw_name)
+        if canonical is None:
+            rings.extend(lines)
+            continue
+        if canonical == "Железная дорога":
+            unnamed.extend(lines)
+            continue
+        named.setdefault(canonical, []).extend(lines)
+
+    assigned = assign_unnamed_tracks(named, unnamed, rings)
+    features = []
+    for name, lines in assigned.items():
+        if name not in DIRECTION_COLORS:
+            continue
+        for geom in merge_rail_lines(lines):
+            features.append(feature(geom, {"name": name, "kind": "rail", "color": DIRECTION_COLORS[name]}))
+    print(f"Railway features: {len(features)}", flush=True)
+    return {"type": "FeatureCollection", "features": features}
 
 
 def ways_to_lines(elements: list[dict]) -> list[LineString]:
@@ -548,18 +679,7 @@ def fetch_railways() -> dict:
         tags = el.get("tags") or {}
         name = tags.get("name") or tags.get("ref") or "Железная дорога"
         grouped.setdefault(name, []).extend(ways_to_lines([el]))
-
-    features = []
-    for name, lines in grouped.items():
-        merged = linemerge(MultiLineString(lines)) if len(lines) > 1 else lines[0]
-        simplified = merged.simplify(0.0012, preserve_topology=True)
-        geoms = [simplified] if simplified.geom_type == "LineString" else list(getattr(simplified, "geoms", []))
-        for geom in geoms:
-            if geom.is_empty or geom.length < 0.01:
-                continue
-            features.append(feature(geom, {"name": name, "kind": "rail", "color": direction_color(name)}))
-    print(f"Railway features: {len(features)}", flush=True)
-    return {"type": "FeatureCollection", "features": features}
+    return railways_from_named_lines(grouped)
 
 
 def write_json(path: Path, payload: dict) -> None:

@@ -253,7 +253,7 @@ textarea {
 .swatch.rail {
   height: 4px;
   border-radius: 99px;
-  background: var(--rail);
+  background: linear-gradient(90deg, #2e7d32, #f9a825, #c62828, #1565c0, #6a1b9a);
 }
 
 .swatch.moscow {

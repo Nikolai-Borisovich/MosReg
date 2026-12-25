@@ -2,8 +2,8 @@ export const CRITERIA = [
   {
     key: "transport",
     label: "Транспортная доступность",
-    icon: "loco",
-    noun: ["паровоз", "паровоза", "паровозов"],
+    icon: "train",
+    noun: ["поезд", "поезда", "поездов"],
   },
   {
     key: "culture",
@@ -20,17 +20,17 @@ export const CRITERIA = [
   {
     key: "food",
     label: "Гастрономическая ценность",
-    icon: "kalach",
-    noun: ["калач", "калача", "калачей"],
+    icon: "cutlery",
+    noun: ["прибор", "прибора", "приборов"],
   },
 ];
 
 export function iconSvg(kind) {
   const icons = {
-    loco: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 21.5h16.2l1.2-6.2h4.6l1.8 3.4H29v2.8h-2.2"/><path d="M5 15.2h8.4V11H8.2L5 15.2z"/><path d="M13.4 11V7.2h3.4V11"/><path d="M15.1 7.2c0-1.6 1.8-2.4 1.8-2.4"/><circle cx="8.2" cy="23.6" r="2.2"/><circle cx="14.6" cy="23.6" r="2.2"/><circle cx="22.4" cy="23.6" r="2.2"/><path d="M3.5 21.5h25"/></svg>`,
+    train: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="16" rx="3.2"/><path d="M6 14.5h20"/><rect x="9" y="8.4" width="5.2" height="4.2" rx="0.8"/><rect x="17.8" y="8.4" width="5.2" height="4.2" rx="0.8"/><circle cx="11.2" cy="18.2" r="1.15"/><circle cx="20.8" cy="18.2" r="1.15"/><path d="M10 22v3.2M22 22v3.2"/><path d="M8.2 25.2h15.6"/><path d="M12.2 6V4.2h7.6V6"/></svg>`,
     mask: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6.5 11.5c0-3.4 4.2-6 9.5-6s9.5 2.6 9.5 6v5.2c0 5.2-4.1 9.3-9.5 9.3s-9.5-4.1-9.5-9.3v-5.2z"/><path d="M11 14.2c.8-1 2.2-1 3 0M18 14.2c.8-1 2.2-1 3 0"/><path d="M12.2 19.2c1.2 1.4 2.5 2 3.8 2s2.6-.6 3.8-2"/></svg>`,
     tree: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4.5 8.8 14h3.1L7 21.2h18L20.1 14h3.1L16 4.5z"/><path d="M16 21.2V28"/><path d="M12.5 28h7"/></svg>`,
-    kalach: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8.2 20.8c-1.8-1.6-2.8-3.8-2.8-6.2C5.4 9.4 10 6 16 6s10.6 3.4 10.6 8.6c0 2.4-1 4.6-2.8 6.2"/><path d="M11.2 16.4c.3-2.6 2.2-4.2 4.8-4.2s4.5 1.6 4.8 4.2"/><path d="M8.4 21.2c2 1.8 4.6 2.8 7.6 2.8s5.6-1 7.6-2.8"/><path d="M12.4 21.6c.8 1.8 2 2.8 3.6 2.8s2.8-1 3.6-2.8"/></svg>`,
+    cutlery: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 5.2v7.2c0 1.8-1.2 2.8-2.4 2.8S5.2 14.2 5.2 12.4V5.2"/><path d="M7.6 5.2v6.4"/><path d="M7.6 15.2V27"/><path d="M22.6 5.4c2.4 0 4.2 2.2 4.2 5.1 0 2.6-1.5 4.6-3.6 5.1V27"/><path d="M22.6 5.4c-2.4 0-4.2 2.2-4.2 5.1 0 2.6 1.5 4.6 3.6 5.1"/></svg>`,
   };
   return icons[kind] || "";
 }
