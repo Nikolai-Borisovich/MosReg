@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Города Подмосковья — карта оценок</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <header class="brand">
+          <p class="eyebrow">Личный дневник поездок</p>
+          <h1>Города Подмосковья</h1>
+          <p class="lead">
+            Обведите на карте или выберите в списке город Московской области и поставьте свою оценку.
+            Всё хранится только в этом браузере.
+          </p>
+        </header>
+
+        <div class="toolbar">
+          <label class="search">
+            <span>Поиск города</span>
+            <input id="search" type="search" placeholder="Например, Коломна" autocomplete="off" />
+          </label>
+          <div class="filters" role="group" aria-label="Фильтр списка">
+            <button type="button" class="chip is-active" data-filter="all">Все</button>
+            <button type="button" class="chip" data-filter="rated">Оценённые</button>
+            <button type="button" class="chip" data-filter="todo">Без оценки</button>
+          </div>
+          <p class="stats" id="stats">Загрузка городов…</p>
+        </div>
+
+        <ul class="city-list" id="city-list"></ul>
+
+        <footer class="sidebar-foot">
+          <button type="button" class="btn primary" id="export-btn">Скачать JSON</button>
+          <p class="hint">Оценки живут в кеше браузера. Скачайте файл, чтобы не потерять их.</p>
+        </footer>
+      </aside>
+
+      <main class="map-wrap">
+        <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-expanded="true">
+          Список городов
+        </button>
+        <div id="map" role="application" aria-label="Карта городов Московской области"></div>
+        <div class="legend" id="legend">
+          <strong>Легенда</strong>
+          <span><i class="swatch city"></i> город без оценки</span>
+          <span><i class="swatch rated"></i> город с оценкой</span>
+          <span><i class="swatch rail"></i> железная дорога / электрички</span>
+          <span><i class="swatch moscow"></i> Москва, без оценки</span>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="city-dialog" id="city-dialog">
+      <form method="dialog" class="dialog-card" id="city-form">
+        <header class="dialog-head">
+          <div>
+            <p class="eyebrow">Оценка города</p>
+            <h2 id="dialog-title">Город</h2>
+          </div>
+          <button type="submit" class="icon-close" value="cancel" aria-label="Закрыть">×</button>
+        </header>
+
+        <div id="criteria"></div>
+
+        <label class="notes">
+          <span>Впечатления</span>
+          <textarea
+            id="notes"
+            rows="4"
+            maxlength="2000"
+            placeholder="Что запомнилось: вокзал, улицы, еда, парк, дорога…"
+          ></textarea>
+        </label>
+
+        <footer class="dialog-actions">
+          <button type="button" class="btn ghost" id="clear-btn">Очистить оценку</button>
+          <button type="button" class="btn primary" id="save-btn">Сохранить</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
