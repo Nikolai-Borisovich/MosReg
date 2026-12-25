@@ -18,23 +18,7 @@
 
 Повторный клик по той же оценке снимает её. Можно сохранить только впечатления или только часть шкал.
 
-## Локальный запуск
-
-Из корня репозитория:
-
-```bash
-python3 -m http.server 8080
-```
-
-Затем откройте [http://localhost:8080](http://localhost:8080). Файл `index.html` напрямую из проводника не подойдёт: браузер не загрузит GeoJSON без локального сервера.
-
-## GitHub Pages
-
-1. Откройте репозиторий на GitHub.
-2. Зайдите в **Settings → Pages**.
-3. В **Build and deployment** выберите **Deploy from a branch**.
-4. Укажите ветку `main` и папку `/` (root).
-5. Сохраните. Через минуту сайт будет доступен по адресу `https://nikolai-borisovich.github.io/MosReg/`.
+Сайт: [https://nikolai-borisovich.github.io/MosReg/](https://nikolai-borisovich.github.io/MosReg/).
 
 ## Данные карты
 

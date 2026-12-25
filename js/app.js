@@ -276,6 +276,6 @@ window.addEventListener("resize", () => {
 syncSidebarForViewport();
 
 initMap().catch((error) => {
-  els.stats.textContent = "Не удалось загрузить карту. Откройте сайт через локальный сервер или GitHub Pages.";
+  els.stats.textContent = "Не удалось загрузить карту. Обновите страницу или откройте сайт позже.";
   console.error(error);
 });
