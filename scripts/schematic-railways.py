@@ -118,8 +118,12 @@ BRANCH_WAYPOINTS = {
         ((38.465, 55.732), (38.854, 55.748)),
         ((38.674, 55.776), (38.788, 55.883)),
     ),
+    "Казанское направление": (
+        ((38.92156, 55.57314), (38.91712, 55.47823), (38.94332, 55.44413), (39.00895, 55.39074), (39.03191, 55.37486)),
+    ),
     "Рязанское направление": (
         ((38.805, 55.086), (38.567, 54.861)),
+        ((38.70194, 55.31299), (38.81121, 55.34007), (38.80928, 55.41037), (39.00895, 55.39074), (39.03191, 55.37486)),
     ),
 }
 APPROACH_CORRIDORS = {
@@ -458,13 +462,102 @@ def group_direction_lines(elements: list[dict], seed_lines: dict[str, list[LineS
         "Рязанское направление",
         LineString(((38.805, 55.086), (38.700, 54.980), (38.567, 54.861))),
     )
+    trim_ozery_terminal(assigned)
+    trim_zaraysk_branch(assigned)
     grow_direction_along(
         assigned,
         candidates,
         "Казанское направление",
         LineString(((37.897, 55.682), (37.933, 55.673), (38.001, 55.668))),
     )
+    attach_yegoryevsk_branches(assigned, elements)
     return {name: lines for name, lines in assigned.items() if lines}
+
+
+YEGORYEVSK_KAZAN = (
+    (38.92156, 55.57314),
+    (38.91712, 55.47823),
+    (38.94332, 55.44413),
+    (39.00895, 55.39074),
+    (39.03191, 55.37486),
+)
+YEGORYEVSK_RYAZAN = (
+    (38.70194, 55.31299),
+    (38.81121, 55.34007),
+    (38.80928, 55.41037),
+    (39.00895, 55.39074),
+    (39.03191, 55.37486),
+)
+
+
+def attach_yegoryevsk_branches(assigned: dict[str, list[LineString]], elements: list[dict]) -> None:
+    kazan_branch = LineString(YEGORYEVSK_KAZAN)
+    ryazan_branch = LineString(YEGORYEVSK_RYAZAN)
+    kazan_main = LineString(DIRECTION_WAYPOINTS["Казанское направление"])
+    ryazan_main = LineString(DIRECTION_WAYPOINTS["Рязанское направление"])
+    terminal = Point(39.03191, 55.37486)
+    kazan = assigned.setdefault("Казанское направление", [])
+    ryazan = assigned.setdefault("Рязанское направление", [])
+    for _name, line in ways_to_named_lines(elements):
+        on_kazan = corridor_distance(line, kazan_branch) <= 0.014
+        on_ryazan = corridor_distance(line, ryazan_branch) <= 0.014
+        if not on_kazan and not on_ryazan:
+            continue
+        near_terminal = line.distance(terminal) <= 0.02
+        kazan_branch_dist = corridor_distance(line, kazan_branch)
+        ryazan_branch_dist = corridor_distance(line, ryazan_branch)
+        west_of_voskresensk = line.centroid.x < 38.69 and line.centroid.y > 55.33
+        if west_of_voskresensk:
+            continue
+        if on_kazan and (near_terminal or kazan_branch_dist + 0.001 < corridor_distance(line, kazan_main)):
+            kazan.append(line)
+        if on_ryazan and (near_terminal or ryazan_branch_dist + 0.001 < corridor_distance(line, ryazan_main)):
+            ryazan.append(line)
+
+
+def trim_ozery_terminal(assigned: dict[str, list[LineString]]) -> None:
+    ozery = Point(38.56691, 54.86107)
+    continuation = LineString(
+        (
+            (38.56691, 54.86107),
+            (38.48918, 54.69717),
+            (38.62010, 54.54510),
+            (38.72330, 54.45861),
+            (39.01490, 54.22247),
+            (39.08080, 54.08784),
+        )
+    )
+    main = LineString(DIRECTION_WAYPOINTS["Рязанское направление"])
+    kept = []
+    for line in assigned.get("Рязанское направление", []):
+        south_of_ozery = line.centroid.y < ozery.y - 0.004
+        on_continuation = corridor_distance(line, continuation) <= 0.02
+        nearer_continuation = corridor_distance(line, continuation) + 0.002 < corridor_distance(line, main)
+        if south_of_ozery and on_continuation and nearer_continuation:
+            continue
+        kept.append(line)
+    assigned["Рязанское направление"] = kept
+
+
+def trim_zaraysk_branch(assigned: dict[str, list[LineString]]) -> None:
+    branch = LineString(
+        (
+            (39.03335, 54.98429),
+            (38.98000, 54.93000),
+            (38.93000, 54.86000),
+            (38.90319, 54.79902),
+            (38.88318, 54.76856),
+        )
+    )
+    main = LineString(DIRECTION_WAYPOINTS["Рязанское направление"])
+    kept = []
+    for line in assigned.get("Рязанское направление", []):
+        on_branch = corridor_distance(line, branch) <= 0.018
+        nearer_branch = corridor_distance(line, branch) + 0.002 < corridor_distance(line, main)
+        if on_branch and nearer_branch:
+            continue
+        kept.append(line)
+    assigned["Рязанское направление"] = kept
 
 
 def grow_direction_along(assigned, candidates, direction: str, corridor: LineString, max_dist=0.018) -> None:
@@ -1935,6 +2028,17 @@ def railways_feature_collection(grouped: dict[str, list[LineString]]) -> dict:
                 for geom in schematic
                 if geom is main or not mostly_overlaps(to_meters(geom), kazan, tol=500.0, frac=0.72)
             ]
+        if name == "Рязанское направление":
+            uzunovo = Point(38.62010, 54.54510)
+            zaraysk = Point(38.88318, 54.76856)
+            schematic = [
+                geom
+                for geom in schematic
+                if geom.distance(uzunovo) > 0.02 and geom.distance(zaraysk) > 0.03
+            ]
+        if name in {"Казанское направление", "Рязанское направление"}:
+            konobeevo = Point(38.65597, 55.40589)
+            schematic = [geom for geom in schematic if geom.distance(konobeevo) > 0.012]
         built[name] = schematic
         print(
             f"  {name}: tracks={len(lines)} schematic={len(schematic)} km={sum(length_m(g) for g in schematic) / 1000:.1f}",
