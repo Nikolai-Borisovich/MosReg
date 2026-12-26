@@ -665,6 +665,38 @@ def fetch_region() -> dict:
     }
 
 
+def fetch_stations() -> list[dict]:
+    south, west, north, east = BBOX
+    query = f"""
+    [out:json][timeout:180];
+    (
+      node["railway"="station"]({south},{west},{north},{east});
+      node["railway"="halt"]({south},{west},{north},{east});
+    );
+    out;
+    """
+    data = overpass(query, timeout=180)
+    Path("/tmp/osm-stations.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    stations = []
+    for el in data.get("elements", []):
+        tags = el.get("tags") or {}
+        name = tags.get("name")
+        if not name or tags.get("railway") not in {"station", "halt"}:
+            continue
+        if tags.get("station") == "subway" or tags.get("subway") == "yes" or tags.get("train") == "no":
+            continue
+        stations.append(
+            {
+                "name": name,
+                "lon": round(el["lon"], 5),
+                "lat": round(el["lat"], 5),
+                "kind": tags.get("railway"),
+            }
+        )
+    stations.sort(key=lambda item: (item["name"], item["lat"], item["lon"]))
+    return stations
+
+
 def fetch_railways() -> dict:
     south, west, north, east = BBOX
     query = f"""
@@ -685,7 +717,7 @@ def fetch_railways() -> dict:
     return schematic.railways_feature_collection(grouped)
 
 
-def write_json(path: Path, payload: dict) -> None:
+def write_json(path: Path, payload: dict | list) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {path} ({path.stat().st_size} bytes)", flush=True)
@@ -713,6 +745,7 @@ def main() -> None:
     }
     write_json(DATA / "cities.geojson", city_fc)
     write_json(DATA / "region.geojson", fetch_region())
+    write_json(DATA / "stations.json", fetch_stations())
     write_json(DATA / "railways.geojson", fetch_railways())
 
 

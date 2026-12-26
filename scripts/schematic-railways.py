@@ -40,9 +40,14 @@ DIRECTION_KEYS = (
     ("савелов", "Савёловское направление"),
     ("ярослав", "Ярославское направление"),
     ("горьков", "Горьковское направление"),
+    ("московско-казанский", "Рязанское направление"),
+    ("московcко-казанский", "Рязанское направление"),
     ("казан", "Казанское направление"),
     ("рязан", "Рязанское направление"),
     ("голутвин", "Рязанское направление"),
+    ("раменск", "Рязанское направление"),
+    ("озёр", "Рязанское направление"),
+    ("озер", "Рязанское направление"),
     ("павелец", "Павелецкое направление"),
     ("курск", "Курское направление"),
     ("киев", "Киевское направление"),
@@ -51,7 +56,6 @@ DIRECTION_KEYS = (
     ("усов", "Смоленское направление"),
     ("риж", "Рижское направление"),
     ("дрезн", "Горьковское направление"),
-    ("раменск", "Казанское направление"),
 )
 DROP_MARKERS = (
     "малое кольцо",
@@ -76,46 +80,72 @@ DROP_MARKERS = (
     "калуга-ряжск",
     "ивановский ход",
 )
-LENINGRAD_SEEDS = ((37.448, 55.934), (36.987, 56.191), (36.697, 56.342), (37.580, 55.776))
+LENINGRAD_SEEDS = ((37.654, 55.779), (37.454, 55.894), (36.987, 56.191), (36.697, 56.342))
 DIRECTION_SEEDS = {
     "Ленинградское направление": LENINGRAD_SEEDS,
-    "Савёловское направление": ((37.588, 55.794), (37.520, 56.010), (37.500, 56.300)),
-    "Ярославское направление": ((37.657, 55.776), (37.850, 55.920), (38.140, 56.310)),
-    "Горьковское направление": ((37.660, 55.757), (37.900, 55.745), (38.440, 55.800)),
-    "Казанское направление": ((37.656, 55.773), (38.000, 55.680), (38.770, 55.430)),
-    "Рязанское направление": ((37.656, 55.773), (38.200, 55.580), (38.770, 55.430), (38.800, 55.080), (39.740, 54.630)),
-    "Павелецкое направление": ((37.640, 55.730), (37.770, 55.430), (37.850, 55.150)),
-    "Курское направление": ((37.660, 55.758), (37.610, 55.430), (37.520, 55.150)),
-    "Киевское направление": ((37.566, 55.743), (37.450, 55.650), (37.280, 55.620)),
-    "Смоленское направление": ((37.580, 55.776), (37.450, 55.740), (37.280, 55.700)),
-    "Рижское направление": ((37.636, 55.793), (37.520, 55.812), (37.400, 55.810), (37.200, 55.830)),
+    "Савёловское направление": ((37.589, 55.796), (37.520, 56.010), (37.510, 56.338)),
+    "Ярославское направление": ((37.657, 55.778), (37.762, 55.915), (37.839, 56.012), (38.137, 56.302)),
+    "Горьковское направление": ((37.663, 55.758), (37.900, 55.745), (38.440, 55.800)),
+    "Казанское направление": ((37.660, 55.774), (37.897, 55.682), (37.933, 55.673), (38.446, 55.609), (40.005, 55.542)),
+    "Рязанское направление": ((37.660, 55.774), (37.897, 55.682), (37.955, 55.655), (38.226, 55.565), (38.805, 55.086), (39.713, 54.634)),
+    "Павелецкое направление": ((37.641, 55.729), (37.770, 55.430), (37.850, 55.150)),
+    "Курское направление": ((37.663, 55.758), (37.610, 55.430), (37.452, 54.935)),
+    "Киевское направление": ((37.563, 55.742), (37.450, 55.650), (37.280, 55.620)),
+    "Смоленское направление": ((37.580, 55.776), (37.282, 55.672), (36.033, 55.494)),
+    "Рижское направление": ((37.632, 55.795), (37.520, 55.812), (37.185, 55.842), (35.936, 55.994)),
+}
+DIRECTION_WAYPOINTS = {
+    "Ленинградское направление": ((37.654, 55.779), (37.454, 55.894), (36.712, 56.331), (35.667, 56.987)),
+    "Савёловское направление": ((37.589, 55.796), (37.510, 56.338), (37.597, 57.038)),
+    "Ярославское направление": ((37.657, 55.778), (37.652, 55.802), (37.663, 55.814), (37.683, 55.863), (37.762, 55.915), (37.839, 56.012), (37.931, 56.137), (38.137, 56.302), (38.703, 56.397), (39.301, 57.052)),
+    "Горьковское направление": ((37.663, 55.758), (37.795, 55.740), (37.856, 55.752), (38.440, 55.800), (40.251, 56.090)),
+    "Казанское направление": ((37.660, 55.774), (37.764, 55.736), (37.817, 55.716), (37.897, 55.682), (37.933, 55.673), (38.001, 55.668), (38.446, 55.609), (38.922, 55.573), (40.005, 55.542)),
+    "Рязанское направление": ((37.660, 55.774), (37.764, 55.736), (37.817, 55.716), (37.897, 55.682), (37.923, 55.669), (37.955, 55.655), (38.226, 55.565), (38.702, 55.313), (38.805, 55.086), (39.713, 54.634)),
+    "Павелецкое направление": ((37.641, 55.729), (37.770, 55.430), (38.191, 54.141)),
+    "Курское направление": ((37.663, 55.758), (37.565, 55.432), (37.452, 54.935), (37.686, 54.187)),
+    "Киевское направление": ((37.563, 55.742), (37.450, 55.650), (35.373, 54.122)),
+    "Смоленское направление": ((37.580, 55.776), (37.282, 55.672), (36.033, 55.494), (35.064, 55.531)),
+    "Рижское направление": ((37.632, 55.795), (37.185, 55.842), (35.936, 55.994), (35.076, 56.107)),
+}
+BRANCH_WAYPOINTS = {
+    "Ярославское направление": (
+        ((37.762, 55.915), (37.861, 55.926), (38.198, 55.843), (38.465, 55.732)),
+        ((37.861, 55.926), (37.900, 55.948), (37.939, 55.965), (38.044, 55.963)),
+        ((37.931, 56.137), (38.136, 56.109)),
+    ),
+    "Рязанское направление": (
+        ((38.805, 55.086), (38.567, 54.861)),
+    ),
 }
 APPROACH_CORRIDORS = {
     "Ярославское направление": (
-        (37.657, 55.776),
-        (37.675, 55.820),
-        (37.700, 55.860),
-        (37.735, 55.895),
-        (37.780, 55.918),
-        (37.830, 55.928),
+        (37.657, 55.778),
+        (37.663, 55.814),
+        (37.683, 55.863),
+        (37.725, 55.889),
+        (37.762, 55.915),
+        (37.839, 56.012),
     ),
     "Рязанское направление": (
-        (37.656, 55.773),
+        (37.660, 55.774),
         (37.780, 55.720),
-        (37.950, 55.640),
-        (38.150, 55.560),
-        (38.320, 55.500),
-        (38.490, 55.450),
-        (38.560, 55.400),
-        (38.690, 55.320),
-        (38.720, 55.240),
-        (38.770, 55.160),
-        (38.800, 55.080),
-        (38.860, 54.980),
-        (39.020, 54.880),
-        (39.080, 54.720),
-        (39.180, 54.620),
-        (39.740, 54.630),
+        (37.897, 55.682),
+        (37.955, 55.655),
+        (38.226, 55.565),
+        (38.450, 55.430),
+        (38.702, 55.313),
+        (38.805, 55.086),
+        (39.200, 54.780),
+        (39.713, 54.634),
+    ),
+    "Казанское направление": (
+        (37.660, 55.774),
+        (37.897, 55.682),
+        (37.933, 55.673),
+        (38.001, 55.668),
+        (38.446, 55.609),
+        (38.922, 55.573),
+        (40.005, 55.542),
     ),
     "Савёловское направление": (
         (37.588, 55.794),
@@ -369,65 +399,190 @@ def group_direction_lines(elements: list[dict], seed_lines: dict[str, list[LineS
         if line.centroid.y > 56.12 and line.centroid.x > 37.75 and (growable_name(raw_name) or named_direction(raw_name) is None):
             yar.append(line)
 
-    # Рязанский ход до разветвления совпадает с Казанским, поэтому общий участок рисуем в обоих направлениях.
-    shared = LineString(APPROACH_CORRIDORS["Рязанское направление"])
-    ryazan = assigned.setdefault("Рязанское направление", [])
-    existing = {id(line) for line in ryazan}
-    for line in assigned.get("Казанское направление", []):
-        if id(line) in existing:
-            continue
-        if corridor_distance(line, shared) <= 0.02:
-            ryazan.append(line)
-    pending = [line for line in assigned.get("Казанское направление", []) if id(line) not in {id(item) for item in ryazan}]
-    for _ in range(12):
-        if not ryazan:
-            break
-        union = unary_union(ryazan)
-        attached = []
-        rest = []
-        for line in pending:
-            if line.distance(union) <= 0.0018 and line.centroid.x <= 38.45:
-                attached.append(line)
-            else:
-                rest.append(line)
-        if not attached:
-            break
-        ryazan.extend(attached)
-        pending = rest
-
-    # Южнее разветвления пути часто подписаны как Казанский ход, без них линия обрывается у Воскресенска.
-    south = LineString(APPROACH_CORRIDORS["Рязанское направление"][4:])
-    existing = {id(line) for line in ryazan}
-    for line in list(assigned.get("Казанское направление", [])) + [item[1] for item in candidates]:
-        if id(line) in existing:
-            continue
-        if line.centroid.y > 55.50:
-            continue
-        if line.centroid.distance(south) <= 0.03 or line.distance(south) <= 0.012:
-            ryazan.append(line)
-            existing.add(id(line))
-    pending = [
-        line
-        for line in list(assigned.get("Казанское направление", [])) + [item[1] for item in candidates]
-        if id(line) not in existing and line.centroid.y <= 55.50 and line.centroid.x >= 38.30
-    ]
-    for _ in range(24):
-        if not ryazan:
-            break
-        union = unary_union(ryazan)
-        attached = []
-        rest = []
-        for line in pending:
-            if line.distance(union) <= 0.0022 and line.distance(south) <= 0.05:
-                attached.append(line)
-            else:
-                rest.append(line)
-        if not attached:
-            break
-        ryazan.extend(attached)
-        existing.update(id(line) for line in attached)
-        pending = rest
+    reclaim_yaroslavl(assigned, candidates)
+    attach_terminal_tracks(assigned, candidates)
+    split_kazan_ryazan(assigned, candidates)
+    grow_direction_along(
+        assigned,
+        candidates,
+        "Рязанское направление",
+        LineString(
+            (
+                (38.805, 55.086),
+                (39.079, 54.974),
+                (39.250, 54.870),
+                (39.450, 54.760),
+                (39.713, 54.634),
+            )
+        ),
+    )
+    grow_direction_along(
+        assigned,
+        candidates,
+        "Рязанское направление",
+        LineString(((38.805, 55.086), (38.700, 54.980), (38.567, 54.861))),
+    )
+    grow_direction_along(
+        assigned,
+        candidates,
+        "Казанское направление",
+        LineString(((37.897, 55.682), (37.933, 55.673), (38.001, 55.668))),
+    )
     return {name: lines for name, lines in assigned.items() if lines}
+
+
+def grow_direction_along(assigned, candidates, direction: str, corridor: LineString, max_dist=0.018) -> None:
+    lines = assigned.setdefault(direction, [])
+    line_ids = {id(line) for line in lines}
+    owners = {}
+    for other, group in assigned.items():
+        for line in group:
+            owners[id(line)] = other
+    pool = []
+    seen = set()
+    for raw_name, line in candidates:
+        if id(line) in seen or dropped_name(raw_name):
+            continue
+        if line.distance(corridor) <= max_dist or corridor_distance(line, corridor) <= max_dist:
+            pool.append(line)
+            seen.add(id(line))
+    changed = True
+    guard = 0
+    while changed and guard < 20:
+        guard += 1
+        changed = False
+        union = unary_union(lines) if lines else corridor
+        for line in pool:
+            if id(line) in line_ids:
+                continue
+            if line.distance(union) > 0.012 and line.distance(corridor) > 0.008:
+                continue
+            owner = owners.get(id(line))
+            if owner and owner not in {direction, "Горьковское направление", "Казанское направление"}:
+                continue
+            lines.append(line)
+            line_ids.add(id(line))
+            if owner and owner != direction:
+                assigned[owner] = [item for item in assigned[owner] if item is not line]
+            owners[id(line)] = direction
+            changed = True
+
+
+def attach_terminal_tracks(assigned: dict[str, list[LineString]], candidates: list[tuple[str, LineString]]) -> None:
+    for direction, seeds in DIRECTION_SEEDS.items():
+        terminal = Point(seeds[0])
+        lines = assigned.setdefault(direction, [])
+        ids = {id(line) for line in lines}
+        for raw_name, line in candidates:
+            if dropped_name(raw_name) or id(line) in ids:
+                continue
+            if line.distance(terminal) <= 0.012:
+                lines.append(line)
+                ids.add(id(line))
+    fryazevo = Point(38.46504, 55.73234)
+    yar = assigned.setdefault("Ярославское направление", [])
+    yar_ids = {id(line) for line in yar}
+    for raw_name, line in candidates:
+        if dropped_name(raw_name) or id(line) in yar_ids:
+            continue
+        if line.distance(fryazevo) <= 0.008:
+            yar.append(line)
+            yar_ids.add(id(line))
+
+
+def reclaim_yaroslavl(assigned: dict[str, list[LineString]], candidates: list[tuple[str, LineString]]) -> None:
+    corridors = [
+        LineString(DIRECTION_WAYPOINTS["Ярославское направление"]),
+        *[LineString(branch) for branch in BRANCH_WAYPOINTS["Ярославское направление"]],
+        LineString(((37.762, 55.915), (37.800, 55.960), (37.839, 56.012))),
+    ]
+    corridor = unary_union(corridors)
+    yar = assigned.setdefault("Ярославское направление", [])
+    yar_ids = {id(line) for line in yar}
+    for raw_name, line in candidates:
+        if id(line) in yar_ids:
+            continue
+        if min(line.distance(geom) for geom in corridors) > 0.016 and corridor_distance(line, corridor) > 0.02:
+            continue
+        hinted = named_direction(raw_name)
+        if hinted not in {None, "Ярославское направление"}:
+            continue
+        if dropped_name(raw_name):
+            continue
+        yar.append(line)
+        yar_ids.add(id(line))
+        for other, group in assigned.items():
+            if other == "Ярославское направление":
+                continue
+            assigned[other] = [item for item in group if item is not line]
+
+
+def split_kazan_ryazan(assigned: dict[str, list[LineString]], candidates: list[tuple[str, LineString]]) -> None:
+    shared = LineString(
+        (
+            (37.660, 55.774),
+            (37.764, 55.736),
+            (37.817, 55.716),
+            (37.897, 55.682),
+        )
+    )
+    kazan_after = LineString(APPROACH_CORRIDORS["Казанское направление"][1:])
+    ryazan_after = LineString(
+        (
+            (37.897, 55.682),
+            (37.923, 55.669),
+            (37.955, 55.655),
+            (38.226, 55.565),
+            (38.702, 55.313),
+            (38.805, 55.086),
+            (39.713, 54.634),
+        )
+    )
+    ozery = LineString(((38.805, 55.086), (38.567, 54.861)))
+    pool = []
+    seen = set()
+    for line in assigned.get("Казанское направление", []) + assigned.get("Рязанское направление", []):
+        if id(line) not in seen:
+            pool.append(line)
+            seen.add(id(line))
+    for raw_name, line in candidates:
+        if id(line) in seen:
+            continue
+        near = min(
+            line.distance(shared),
+            line.distance(kazan_after),
+            line.distance(ryazan_after),
+            line.distance(ozery),
+        )
+        if near <= 0.03:
+            pool.append(line)
+            seen.add(id(line))
+
+    kazan_ids = {id(line) for line in assigned.get("Казанское направление", [])}
+    ryazan_ids = {id(line) for line in assigned.get("Рязанское направление", [])}
+    kazan = []
+    ryazan = []
+    for line in pool:
+        d_shared = corridor_distance(line, shared)
+        d_kazan = corridor_distance(line, kazan_after)
+        d_ryazan = min(corridor_distance(line, ryazan_after), corridor_distance(line, ozery))
+        on_shared = d_shared <= 0.012 and line.centroid.x <= 37.93 and line.centroid.y >= 55.66
+        if on_shared and d_shared <= d_kazan + 0.004 and d_shared <= d_ryazan + 0.004:
+            kazan.append(line)
+            ryazan.append(line)
+            continue
+        if d_kazan + 0.0015 < d_ryazan and d_kazan <= 0.028:
+            kazan.append(line)
+            continue
+        if d_ryazan <= 0.032:
+            ryazan.append(line)
+            continue
+        if id(line) in kazan_ids:
+            kazan.append(line)
+        if id(line) in ryazan_ids:
+            ryazan.append(line)
+    assigned["Казанское направление"] = kazan
+    assigned["Рязанское направление"] = ryazan
 
 
 def chaikin(coords, iterations=2):
@@ -1171,7 +1326,68 @@ def close_corridor_gaps(nodes, adj, max_gap=9000.0):
                 adj[j].append((i, euclid))
 
 
-def graph_centerlines(lines: list[LineString], terminal: tuple[float, float] | None) -> list[LineString]:
+def lonlat_m(lon: float, lat: float) -> tuple[float, float]:
+    return (lon * MX, lat * MY)
+
+
+def nearest_reachable_node(nodes, dist_map, point, max_m=4500.0):
+    best = None
+    px, py = point
+    for idx in dist_map:
+        dist = math.hypot(nodes[idx][0] - px, nodes[idx][1] - py)
+        if dist <= max_m and (best is None or dist < best[0]):
+            best = (dist, idx)
+    return None if best is None else best[1]
+
+
+def route_through_waypoints(nodes, adj, waypoints: tuple[tuple[float, float], ...]) -> list[int]:
+    if not waypoints or not nodes:
+        return []
+    start = nearest_graph_node(nodes, lonlat_m(*waypoints[0]), 6000.0)
+    if start is None:
+        start = min(
+            range(len(nodes)),
+            key=lambda i: math.hypot(nodes[i][0] - waypoints[0][0] * MX, nodes[i][1] - waypoints[0][1] * MY),
+        )
+    path = [start]
+    current = start
+    for lon, lat in waypoints[1:]:
+        dist, prev = dijkstra_graph(adj, current)
+        nxt = nearest_reachable_node(nodes, dist, lonlat_m(lon, lat), 900.0)
+        if nxt is None:
+            nxt = nearest_reachable_node(nodes, dist, lonlat_m(lon, lat), 1600.0)
+        if nxt is None or nxt == current:
+            continue
+        path.extend(path_from_prev(prev, current, nxt)[1:])
+        current = nxt
+    return path
+
+
+def continue_beyond(nodes, adj, path: list[int]) -> list[int]:
+    if len(path) < 2:
+        return path
+    moscow = lonlat_m(37.62, 55.75)
+    current = path[-1]
+    dist, prev = dijkstra_graph(adj, current)
+    current_far = math.hypot(nodes[current][0] - moscow[0], nodes[current][1] - moscow[1])
+    ahead = [
+        idx
+        for idx in dist
+        if math.hypot(nodes[idx][0] - moscow[0], nodes[idx][1] - moscow[1]) > current_far + 2500
+    ]
+    if not ahead:
+        return path
+    end = max(ahead, key=lambda idx: math.hypot(nodes[idx][0] - moscow[0], nodes[idx][1] - moscow[1]))
+    if dist[end] < 3000:
+        return path
+    return path + path_from_prev(prev, current, end)[1:]
+
+
+def graph_centerlines(
+    lines: list[LineString],
+    terminal: tuple[float, float] | None,
+    direction: str | None = None,
+) -> list[LineString]:
     corridor = [to_meters(line) for line in lines]
     nodes, adj = build_corridor_graph(corridor, step=80.0, snap=190.0)
     if not nodes:
@@ -1179,22 +1395,46 @@ def graph_centerlines(lines: list[LineString], terminal: tuple[float, float] | N
     bridge_graph_components(nodes, adj, 4000.0)
     close_corridor_gaps(nodes, adj, 9000.0)
     bridge_graph_components(nodes, adj, 18000.0)
-    if terminal is None:
-        src = 0
+    waypoints = DIRECTION_WAYPOINTS.get(direction or "")
+    if waypoints:
+        main = route_through_waypoints(nodes, adj, waypoints)
+        last = waypoints[-1]
+        reached_last = bool(main) and math.hypot(
+            nodes[main[-1]][0] - last[0] * MX,
+            nodes[main[-1]][1] - last[1] * MY,
+        ) <= 1800
+        if not reached_last:
+            main = continue_beyond(nodes, adj, main)
     else:
-        src = nearest_graph_node(nodes, (terminal[0] * MX, terminal[1] * MY), 6000.0)
-        if src is None:
-            src = min(range(len(nodes)), key=lambda i: math.hypot(nodes[i][0] - terminal[0] * MX, nodes[i][1] - terminal[1] * MY))
-    dist, prev = dijkstra_graph(adj, src)
-    if len(dist) < 2:
-        return []
-    moscow = (37.62 * MX, 55.75 * MY)
-    end = max(dist, key=lambda idx: math.hypot(nodes[idx][0] - moscow[0], nodes[idx][1] - moscow[1]))
-    main = path_from_prev(prev, src, end)
+        main = []
+    if len(main) < 2:
+        if terminal is None:
+            src = 0
+        else:
+            src = nearest_graph_node(nodes, (terminal[0] * MX, terminal[1] * MY), 6000.0)
+            if src is None:
+                src = min(range(len(nodes)), key=lambda i: math.hypot(nodes[i][0] - terminal[0] * MX, nodes[i][1] - terminal[1] * MY))
+        dist, prev = dijkstra_graph(adj, src)
+        if len(dist) < 2:
+            return []
+        moscow = lonlat_m(37.62, 55.75)
+        end = max(dist, key=lambda idx: math.hypot(nodes[idx][0] - moscow[0], nodes[idx][1] - moscow[1]))
+        main = path_from_prev(prev, src, end)
     covered = set(main)
     result = [LineString([nodes[i] for i in main])]
 
-    leftover = [i for i in dist if i not in covered]
+    for branch_waypoints in BRANCH_WAYPOINTS.get(direction or "", ()):
+        branch = route_through_waypoints(nodes, adj, branch_waypoints)
+        if len(branch) < 2:
+            continue
+        geom = LineString([nodes[i] for i in branch])
+        if geom.length < 4000:
+            continue
+        result.append(geom)
+        covered.update(branch)
+
+    reachable, _ = dijkstra_graph(adj, main[0])
+    leftover = [i for i in reachable if i not in covered]
     seen = set()
     leftover_set = set(leftover)
     for start in leftover:
@@ -1215,13 +1455,14 @@ def graph_centerlines(lines: list[LineString], terminal: tuple[float, float] | N
         # Attach branch to the nearest covered node, then take the farthest leftover node.
         attach = None
         attach_dist = 1e18
+        branch_start = None
         for node in comp:
             for nxt, weight in adj.get(node, []):
                 if nxt in covered and weight < attach_dist:
                     attach = nxt
                     attach_dist = weight
                     branch_start = node
-        if attach is None:
+        if attach is None or branch_start is None:
             continue
         sub_dist, sub_prev = dijkstra_graph(adj, branch_start)
         far = max((n for n in comp if n in sub_dist), key=lambda n: sub_dist[n], default=None)
@@ -1231,6 +1472,78 @@ def graph_centerlines(lines: list[LineString], terminal: tuple[float, float] | N
         result.append(LineString([nodes[i] for i in branch]))
         covered.update(branch)
     return result
+
+
+def load_passenger_stations() -> list[dict]:
+    path = DATA / "stations.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    raw_path = Path("/tmp/osm-stations.json")
+    if not raw_path.exists():
+        return []
+    stations = []
+    for el in json.loads(raw_path.read_text(encoding="utf-8")).get("elements", []):
+        tags = el.get("tags") or {}
+        name = tags.get("name")
+        if not name or tags.get("railway") not in {"station", "halt"}:
+            continue
+        if tags.get("station") == "subway" or tags.get("subway") == "yes" or tags.get("train") == "no":
+            continue
+        stations.append({"name": name, "lon": el["lon"], "lat": el["lat"], "kind": tags.get("railway")})
+    return stations
+
+
+def snap_line_to_stations(line: LineString, stations: list[dict], tracks_union) -> LineString:
+    if line.is_empty or not stations or tracks_union is None or tracks_union.is_empty:
+        return line
+    inserts = []
+    for station in stations:
+        point = Point(station["lon"] * MX, station["lat"] * MY)
+        if point.distance(tracks_union) > 140:
+            continue
+        track_point = nearest_points(point, tracks_union)[1]
+        if track_point.distance(line) > 380:
+            continue
+        inserts.append((line.project(track_point), (track_point.x, track_point.y)))
+    if not inserts:
+        return line
+    inserts.sort(key=lambda item: item[0])
+    coords = list(line.coords)
+    rebuilt = [coords[0]]
+    travelled = 0.0
+    insert_idx = 0
+    for start, end in zip(coords, coords[1:]):
+        seg_len = math.hypot(end[0] - start[0], end[1] - start[1])
+        while insert_idx < len(inserts) and inserts[insert_idx][0] <= travelled + seg_len + 1e-6:
+            point = inserts[insert_idx][1]
+            if math.hypot(point[0] - rebuilt[-1][0], point[1] - rebuilt[-1][1]) > 25:
+                rebuilt.append(point)
+            insert_idx += 1
+        if math.hypot(end[0] - rebuilt[-1][0], end[1] - rebuilt[-1][1]) > 8:
+            rebuilt.append(end)
+        travelled += seg_len
+    if len(rebuilt) < 2:
+        return line
+    snapped = LineString(rebuilt)
+    return remove_spikes(snapped, max_turn=55.0)
+
+
+def snap_terminal(line: LineString, terminal: tuple[float, float], tracks_union) -> LineString:
+    coords = list(line.coords)
+    if len(coords) < 2:
+        return line
+    terminal_pt = Point(terminal)
+    start_d = math.hypot(coords[0][0] - terminal[0], coords[0][1] - terminal[1])
+    end_d = math.hypot(coords[-1][0] - terminal[0], coords[-1][1] - terminal[1])
+    if min(start_d, end_d) > 1400:
+        return line
+    track_point = nearest_points(terminal_pt, tracks_union)[1] if tracks_union is not None else terminal_pt
+    target = (track_point.x, track_point.y)
+    if start_d <= end_d:
+        coords[0] = target
+    else:
+        coords[-1] = target
+    return LineString(coords)
 
 
 def turn_degrees(a, b, c) -> float:
@@ -1451,15 +1764,23 @@ def polish_schematic(
     return kept
 
 
-def schematic_direction(lines: list[LineString], terminal: tuple[float, float] | None = None) -> list[LineString]:
+def schematic_direction(
+    lines: list[LineString],
+    terminal: tuple[float, float] | None = None,
+    direction: str | None = None,
+) -> list[LineString]:
     if not lines:
         return []
-    graph_lines = graph_centerlines(lines, terminal)
+    graph_lines = graph_centerlines(lines, terminal, direction)
     if graph_lines:
         corridor = [to_meters(line) for line in lines]
         corridor_union = unary_union(corridor)
         meter_terminal = None if terminal is None else (terminal[0] * MX, terminal[1] * MY)
         polished = polish_schematic(graph_lines, corridor_union, corridor, meter_terminal)
+        stations = load_passenger_stations()
+        polished = [snap_line_to_stations(geom, stations, corridor_union) for geom in polished]
+        if meter_terminal is not None:
+            polished = [snap_terminal(geom, meter_terminal, corridor_union) for geom in polished]
         result = [to_degrees(geom) for geom in polished]
         if result and max(length_m(geom) for geom in result) >= 20000:
             return result
@@ -1506,7 +1827,7 @@ def railways_feature_collection(grouped: dict[str, list[LineString]]) -> dict:
         if name not in DIRECTION_COLORS:
             continue
         terminal = DIRECTION_SEEDS.get(name, ((None, None),))[0]
-        schematic = schematic_direction(lines, terminal if terminal[0] is not None else None)
+        schematic = schematic_direction(lines, terminal if terminal[0] is not None else None, name)
         if name == "Рязанское направление" and built.get("Казанское направление"):
             kazan = [to_meters(geom) for geom in built["Казанское направление"]]
             main = max(schematic, key=length_m) if schematic else None
