@@ -46,6 +46,31 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
 }).addTo(map);
 
+function pointInRing(lon, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+    const xi = ring[i][0];
+    const yi = ring[i][1];
+    const xj = ring[j][0];
+    const yj = ring[j][1];
+    const intersects = yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+function pointInGeometry(lon, lat, geometry) {
+  if (!geometry) return false;
+  if (geometry.type === "Polygon") {
+    if (!pointInRing(lon, lat, geometry.coordinates[0])) return false;
+    return !geometry.coordinates.slice(1).some((hole) => pointInRing(lon, lat, hole));
+  }
+  if (geometry.type === "MultiPolygon") {
+    return geometry.coordinates.some((polygon) => pointInGeometry(lon, lat, { type: "Polygon", coordinates: polygon }));
+  }
+  return false;
+}
+
 function cityStyle(cityId, selected = false) {
   const rating = getCityRating(state.ratings, cityId);
   const colors = scoreColor(averageScore(rating));
@@ -198,16 +223,23 @@ async function initMap() {
 
   map.createPane("railways");
   map.getPane("railways").style.zIndex = 450;
-  map.getPane("railways").style.pointerEvents = "none";
 
   const railwayLayer = L.geoJSON(railways, {
     pane: "railways",
-    interactive: false,
     style: (feature) => ({
       color: feature.properties.color || "#455a64",
       weight: 4.8,
       opacity: 0.9,
     }),
+    onEachFeature: (feature, layer) => {
+      if (feature.properties.name) layer.bindTooltip(feature.properties.name, { sticky: true });
+      layer.on("click", (event) => {
+        const hit = cities.features.find((city) =>
+          pointInGeometry(event.latlng.lng, event.latlng.lat, city.geometry)
+        );
+        if (hit) openCity(hit.properties.id);
+      });
+    },
   }).addTo(map);
 
   state.cities = cities.features
