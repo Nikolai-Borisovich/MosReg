@@ -200,6 +200,22 @@ textarea {
   color: var(--muted);
 }
 
+.file-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.btn.ghost-border {
+  width: 100%;
+  background: transparent;
+  color: var(--accent-dark);
+  border: 1px solid var(--line);
+}
+
+.btn.ghost-border:hover {
+  background: #efe3cf;
+}
+
 .hint {
   margin-top: 8px;
 }

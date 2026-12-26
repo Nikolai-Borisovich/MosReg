@@ -46,8 +46,12 @@
         <ul class="city-list" id="city-list"></ul>
 
         <footer class="sidebar-foot">
-          <button type="button" class="btn primary" id="export-btn">Скачать JSON</button>
-          <p class="hint">Оценки живут в кеше браузера. Скачайте файл, чтобы не потерять их.</p>
+          <div class="file-actions">
+            <button type="button" class="btn primary" id="export-btn">Скачать JSON</button>
+            <button type="button" class="btn ghost-border" id="import-btn">Загрузить JSON</button>
+            <input id="import-input" type="file" accept=".json,application/json" hidden />
+          </div>
+          <p class="hint" id="import-status">Оценки живут в кеше браузера. Скачайте файл, чтобы не потерять их, или загрузите ранее сохранённый JSON.</p>
         </footer>
       </aside>
 

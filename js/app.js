@@ -3,7 +3,9 @@ import {
   clearCityRating,
   exportRatings,
   getCityRating,
+  importRatings,
   loadRatings,
+  readRatingsFile,
   upsertCityRating,
 } from "./storage.js";
 
@@ -29,6 +31,9 @@ const els = {
   save: document.getElementById("save-btn"),
   clear: document.getElementById("clear-btn"),
   exportBtn: document.getElementById("export-btn"),
+  importBtn: document.getElementById("import-btn"),
+  importInput: document.getElementById("import-input"),
+  importStatus: document.getElementById("import-status"),
   sidebar: document.getElementById("sidebar"),
   toggle: document.getElementById("sidebar-toggle"),
 };
@@ -256,6 +261,22 @@ els.criteria.addEventListener("click", (event) => {
 els.save.addEventListener("click", saveDraft);
 els.clear.addEventListener("click", clearDraft);
 els.exportBtn.addEventListener("click", () => exportRatings(state.ratings));
+els.importBtn.addEventListener("click", () => els.importInput.click());
+els.importInput.addEventListener("change", async () => {
+  const file = els.importInput.files && els.importInput.files[0];
+  els.importInput.value = "";
+  if (!file) return;
+  try {
+    const imported = await readRatingsFile(file);
+    state.ratings = importRatings(state.ratings, imported);
+    refreshAllCityLayers();
+    renderList();
+    const count = Object.keys(imported.cities).length;
+    els.importStatus.textContent = `Загружено оценок: ${count}. Если город уже был оценён, оставлена оценка из файла.`;
+  } catch (error) {
+    els.importStatus.textContent = error.message || "Не удалось загрузить файл.";
+  }
+});
 els.dialog.addEventListener("close", () => {
   const previous = state.selectedId;
   state.selectedId = null;
