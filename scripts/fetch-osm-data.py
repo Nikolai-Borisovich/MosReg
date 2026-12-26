@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib.machinery
 import json
 import math
 import time
@@ -674,12 +675,14 @@ def fetch_railways() -> dict:
     out geom tags;
     """
     data = overpass(query, timeout=180)
-    grouped: dict[str, list[LineString]] = {}
-    for el in data.get("elements", []):
-        tags = el.get("tags") or {}
-        name = tags.get("name") or tags.get("ref") or "Железная дорога"
-        grouped.setdefault(name, []).extend(ways_to_lines([el]))
-    return railways_from_named_lines(grouped)
+    raw_path = Path("/tmp/osm-rails.json")
+    raw_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    schematic = importlib.machinery.SourceFileLoader(
+        "schematic_railways",
+        str(ROOT / "scripts" / "schematic-railways.py"),
+    ).load_module()
+    grouped = schematic.group_direction_lines(data.get("elements", []))
+    return schematic.railways_feature_collection(grouped)
 
 
 def write_json(path: Path, payload: dict) -> None:
