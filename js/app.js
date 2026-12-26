@@ -106,6 +106,13 @@ function renderList() {
   const items = visibleCities();
   const ratedCount = state.cities.filter((city) => isRated(getCityRating(state.ratings, city.id))).length;
   els.stats.textContent = `Оценено ${ratedCount} из ${state.cities.length}`;
+  if (!items.length) {
+    const reason = state.query.trim()
+      ? "По этому запросу городов нет. Очистите поиск или измените фильтр."
+      : "В этом фильтре городов нет. Выберите «Все» или другой фильтр.";
+    els.list.innerHTML = `<li class="empty-state">${reason}</li>`;
+    return;
+  }
   els.list.innerHTML = items
     .map((city) => {
       const rating = getCityRating(state.ratings, city.id);
@@ -115,7 +122,7 @@ function renderList() {
       return `<li>
         <button type="button" data-city="${city.id}" class="${city.id === state.selectedId ? "is-active" : ""}">
           <span>${city.name}</span>
-          <span class="meta"><span class="badge ${rated ? "rated" : ""}">${rated ? "оценён" : "нет"}</span> ${meta}</span>
+          <span class="meta">${meta}</span>
         </button>
       </li>`;
     })
@@ -163,8 +170,7 @@ function openCity(cityId) {
   if (layer) map.fitBounds(layer.getBounds().pad(0.6), { maxZoom: 12 });
   if (!els.dialog.open) els.dialog.showModal();
   if (window.matchMedia("(max-width: 860px)").matches) {
-    els.sidebar.classList.add("is-collapsed");
-    els.toggle.setAttribute("aria-expanded", "false");
+    setSidebarCollapsed(true);
   }
 }
 
@@ -261,10 +267,15 @@ function fitOblast() {
   }
 }
 
+function setSidebarCollapsed(collapsed) {
+  els.sidebar.classList.toggle("is-collapsed", collapsed);
+  els.toggle.setAttribute("aria-expanded", String(!collapsed));
+  els.toggle.textContent = collapsed ? "Список городов" : "Скрыть список";
+}
+
 function syncSidebarForViewport() {
   const mobile = window.matchMedia("(max-width: 860px)").matches;
-  els.sidebar.classList.toggle("is-collapsed", mobile);
-  els.toggle.setAttribute("aria-expanded", String(!mobile));
+  setSidebarCollapsed(mobile);
 }
 
 els.list.addEventListener("click", (event) => {
@@ -321,8 +332,7 @@ els.dialog.addEventListener("close", () => {
 });
 
 els.toggle.addEventListener("click", () => {
-  const collapsed = els.sidebar.classList.toggle("is-collapsed");
-  els.toggle.setAttribute("aria-expanded", String(!collapsed));
+  setSidebarCollapsed(!els.sidebar.classList.contains("is-collapsed"));
   map.invalidateSize();
 });
 
