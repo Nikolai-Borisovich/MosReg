@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Города Подмосковья: карта оценок</title>
+    <title>Дневник поездок: карта оценок</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,16 +23,16 @@
       <aside class="sidebar" id="sidebar">
         <header class="brand">
           <p class="eyebrow">Личный дневник поездок</p>
-          <h1>Города Подмосковья</h1>
+          <h1>Места поездок</h1>
           <p class="lead">
-            Обведите на карте или выберите в списке город Московской области и поставьте свою оценку.
+            Выберите на карте или в списке город или посёлок и поставьте свою оценку.
             Всё хранится только в этом браузере.
           </p>
         </header>
 
         <div class="toolbar">
           <label class="search">
-            <span>Поиск города</span>
+            <span>Поиск места</span>
             <input id="search" type="search" placeholder="Например, Коломна" autocomplete="off" />
           </label>
           <div class="filters" role="group" aria-label="Фильтр списка">
@@ -40,7 +40,7 @@
             <button type="button" class="chip" data-filter="rated">Оценённые</button>
             <button type="button" class="chip" data-filter="todo">Без оценки</button>
           </div>
-          <p class="stats" id="stats">Загрузка городов…</p>
+          <p class="stats" id="stats">Загрузка мест…</p>
         </div>
 
         <ul class="city-list" id="city-list"></ul>
@@ -57,13 +57,13 @@
 
       <main class="map-wrap">
         <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-expanded="true">
-          Список городов
+          Список мест
         </button>
-        <div id="map" role="application" aria-label="Карта городов Московской области"></div>
+        <div id="map" role="application" aria-label="Карта мест для поездок"></div>
         <div class="legend" id="legend">
           <strong>Легенда</strong>
-          <span><i class="swatch city"></i> город без оценки</span>
-          <span><i class="swatch rated"></i> город с оценкой</span>
+          <span><i class="swatch city"></i> место без оценки</span>
+          <span><i class="swatch rated"></i> место с оценкой</span>
           <span><i class="swatch rail"></i> направления электричек</span>
           <span><i class="swatch moscow"></i> Москва, без оценки</span>
         </div>
@@ -74,8 +74,8 @@
       <form method="dialog" class="dialog-card" id="city-form">
         <header class="dialog-head">
           <div>
-            <p class="eyebrow">Оценка города</p>
-            <h2 id="dialog-title">Город</h2>
+            <p class="eyebrow">Оценка места</p>
+            <h2 id="dialog-title">Место</h2>
           </div>
           <button type="submit" class="icon-close" value="cancel" aria-label="Закрыть">×</button>
         </header>

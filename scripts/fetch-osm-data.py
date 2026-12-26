@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download Moscow Oblast city outlines, railways and region border from OSM."""
+"""Download visitable place outlines, railways and region border from OSM."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ OVERPASS_ENDPOINTS = [
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ]
-BBOX = (54.20, 35.10, 56.98, 40.25)
+BBOX = (53.95, 34.85, 57.05, 40.75)
 
 CITIES = [
     "Апрелевка",
@@ -101,6 +101,34 @@ CITIES = [
     "Электроугли",
     "Яхрома",
 ]
+
+# Extra visitable places: Moscow settlements, Zelenograd/Troitsk, neighboring cities.
+# OSM ids are pinned so namesakes such as hamlets called Покров are not picked.
+EXTRA_PLACES = [
+    {"id": "city-75", "name": "Тверь", "osm_type": "relation", "osm_id": 930950},
+    {"id": "city-76", "name": "Кимры", "osm_type": "relation", "osm_id": 1836409},
+    {"id": "city-77", "name": "Александров", "osm_type": "relation", "osm_id": 1430332},
+    {"id": "city-78", "name": "Владимир", "osm_type": "relation", "osm_id": 1991003},
+    {"id": "city-79", "name": "Киржач", "osm_type": "relation", "osm_id": 1426427},
+    {"id": "city-80", "name": "Покров", "osm_type": "relation", "osm_id": 2426958},
+    {"id": "city-81", "name": "Петушки", "osm_type": "relation", "osm_id": 2060245},
+    {"id": "city-82", "name": "Рязань", "osm_type": "relation", "osm_id": 1782722},
+    {"id": "city-83", "name": "Серебряные Пруды", "osm_type": "relation", "osm_id": 9964790},
+    {"id": "city-84", "name": "Тула", "osm_type": "relation", "osm_id": 2538203},
+    {"id": "city-85", "name": "Ясногорск", "osm_type": "relation", "osm_id": 2545078},
+    {"id": "city-86", "name": "Таруса", "osm_type": "relation", "osm_id": 3401333},
+    {"id": "city-87", "name": "Обнинск", "osm_type": "relation", "osm_id": 3396088},
+    {"id": "city-88", "name": "Боровск", "osm_type": "relation", "osm_id": 4168132},
+    {"id": "city-89", "name": "Калуга", "osm_type": "relation", "osm_id": 1926754},
+    {"id": "city-90", "name": "Гагарин", "osm_type": "relation", "osm_id": 4481321},
+    {"id": "city-91", "name": "Шаховская", "osm_type": "way", "osm_id": 39314829},
+    {"id": "city-92", "name": "Лотошино", "osm_type": "relation", "osm_id": 1810495},
+    {"id": "city-93", "name": "Зеленоград", "osm_type": "relation", "osm_id": 1988678},
+    {"id": "city-94", "name": "Троицк", "osm_type": "relation", "osm_id": 184748},
+    {"id": "city-95", "name": "Нахабино", "osm_type": "relation", "osm_id": 2357543},
+    {"id": "city-96", "name": "Тучково", "osm_type": "relation", "osm_id": 17477668},
+]
+PLACE_COUNT = len(CITIES) + len(EXTRA_PLACES)
 
 DIRECTION_COLORS = {
     "Ленинградское направление": "#2e7d32",
@@ -375,6 +403,47 @@ def fetch_place_geometries() -> dict[str, dict]:
     return by_name
 
 
+def geometry_from_element(el: dict, name: str) -> dict | None:
+    tags = el.get("tags") or {}
+    if el["type"] == "relation":
+        polygons = relation_to_polygons(el)
+        if not polygons:
+            return None
+        geom = as_polygonal(unary_union(polygons))
+        lon, lat = centroid_of(geom)
+        return {"name": name, "geom": geom, "lon": lon, "lat": lat, "source": "relation", "osm": f"relation/{el['id']}"}
+    if el["type"] == "way":
+        geom = way_to_polygon(el)
+        if geom.is_empty:
+            return None
+        lon, lat = centroid_of(geom)
+        return {"name": name, "geom": geom, "lon": lon, "lat": lat, "source": "way", "osm": f"way/{el['id']}"}
+    if el["type"] == "node":
+        lon, lat = float(el["lon"]), float(el["lat"])
+        return {
+            "name": name,
+            "geom": circle_polygon(lon, lat),
+            "lon": lon,
+            "lat": lat,
+            "source": "node",
+            "osm": f"node/{el['id']}",
+        }
+    return None
+
+
+def fetch_osm_element(osm_type: str, osm_id: int) -> dict:
+    query = f"""
+    [out:json][timeout:90];
+    {osm_type}({osm_id});
+    out geom;
+    """
+    data = overpass(query, timeout=90)
+    elements = data.get("elements") or []
+    if not elements:
+        raise RuntimeError(f"OSM {osm_type}/{osm_id} not found")
+    return elements[0]
+
+
 def fetch_named_fallback(name: str) -> dict | None:
     south, west, north, east = BBOX
     query = f"""
@@ -504,9 +573,30 @@ def fetch_cities() -> list[dict]:
         )
         print(f"  {name}: {source} {item['osm']}", flush=True)
 
+    for extra in EXTRA_PLACES:
+        print(f"extra place: {extra['name']} {extra['osm_type']}/{extra['osm_id']}", flush=True)
+        element = fetch_osm_element(extra["osm_type"], extra["osm_id"])
+        time.sleep(1)
+        item = geometry_from_element(element, extra["name"])
+        if item is None:
+            raise RuntimeError(f"Place geometry not found: {extra['name']}")
+        source = item["source"] if item["source"] != "node" else "fallback-circle"
+        cities.append(
+            {
+                "id": extra["id"],
+                "name": extra["name"],
+                "lon": item["lon"],
+                "lat": item["lat"],
+                "source": source,
+                "osm": item["osm"],
+                "geom": simplify_geom(item["geom"], 0.00025),
+            }
+        )
+        print(f"  {extra['name']}: {source} {item['osm']}", flush=True)
+
     cities.sort(key=lambda city: city["id"])
-    if len(cities) != 74:
-        raise RuntimeError(f"Expected 74 cities, got {len(cities)}")
+    if len(cities) != PLACE_COUNT:
+        raise RuntimeError(f"Expected {PLACE_COUNT} places, got {len(cities)}")
     return resolve_overlaps(cities)
 
 

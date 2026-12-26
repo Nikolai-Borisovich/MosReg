@@ -38,7 +38,7 @@ const els = {
   toggle: document.getElementById("sidebar-toggle"),
 };
 
-const map = L.map("map", { zoomControl: false, minZoom: 7, maxZoom: 14 }).setView([55.75, 37.62], 8);
+const map = L.map("map", { zoomControl: false, minZoom: 6, maxZoom: 14 }).setView([55.75, 37.62], 8);
 L.control.zoom({ position: "topright" }).addTo(map);
 
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -108,8 +108,8 @@ function renderList() {
   els.stats.textContent = `Оценено ${ratedCount} из ${state.cities.length}`;
   if (!items.length) {
     const reason = state.query.trim()
-      ? "По этому запросу городов нет. Очистите поиск или измените фильтр."
-      : "В этом фильтре городов нет. Выберите «Все» или другой фильтр.";
+      ? "По этому запросу мест нет. Очистите поиск или измените фильтр."
+      : "В этом фильтре мест нет. Выберите «Все» или другой фильтр.";
     els.list.innerHTML = `<li class="empty-state">${reason}</li>`;
     return;
   }
@@ -196,7 +196,7 @@ function clearDraft() {
 }
 
 async function loadJson(path) {
-  const response = await fetch(path);
+  const response = await fetch(path, { cache: "no-store" });
   if (!response.ok) throw new Error(`Не удалось загрузить ${path}`);
   return response.json();
 }
@@ -253,7 +253,8 @@ async function initMap() {
     .sort((a, b) => a.name.localeCompare(b.name, "ru"));
 
   const oblast = region.features.find((feature) => feature.properties.kind === "region");
-  state.oblastBounds = oblast ? L.geoJSON(oblast).getBounds() : regionLayer.getBounds();
+  const oblastBounds = oblast ? L.geoJSON(oblast).getBounds() : regionLayer.getBounds();
+  state.oblastBounds = oblastBounds.extend(cityLayer.getBounds());
   fitOblast();
   cityLayer.bringToFront();
   railwayLayer.bringToFront();
@@ -270,7 +271,7 @@ function fitOblast() {
 function setSidebarCollapsed(collapsed) {
   els.sidebar.classList.toggle("is-collapsed", collapsed);
   els.toggle.setAttribute("aria-expanded", String(!collapsed));
-  els.toggle.textContent = collapsed ? "Список городов" : "Скрыть список";
+  els.toggle.textContent = collapsed ? "Список мест" : "Скрыть список";
 }
 
 function syncSidebarForViewport() {
@@ -319,7 +320,7 @@ els.importInput.addEventListener("change", async () => {
     refreshAllCityLayers();
     renderList();
     const count = Object.keys(imported.cities).length;
-    els.importStatus.textContent = `Загружено оценок: ${count}. Если город уже был оценён, оставлена оценка из файла.`;
+    els.importStatus.textContent = `Загружено оценок: ${count}. Если место уже было оценено, оставлена оценка из файла.`;
   } catch (error) {
     els.importStatus.textContent = error.message || "Не удалось загрузить файл.";
   }
