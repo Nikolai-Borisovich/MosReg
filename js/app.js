@@ -186,17 +186,6 @@ async function initMap() {
     },
   }).addTo(map);
 
-  L.geoJSON(railways, {
-    style: (feature) => ({
-      color: feature.properties.color || "#455a64",
-      weight: 2.4,
-      opacity: 0.9,
-    }),
-    onEachFeature: (feature, layer) => {
-      if (feature.properties.name) layer.bindTooltip(feature.properties.name, { sticky: true });
-    },
-  }).addTo(map);
-
   const cityLayer = L.geoJSON(cities, {
     style: (feature) => cityStyle(feature.properties.id),
     onEachFeature: (feature, layer) => {
@@ -207,6 +196,20 @@ async function initMap() {
     },
   }).addTo(map);
 
+  map.createPane("railways");
+  map.getPane("railways").style.zIndex = 450;
+  map.getPane("railways").style.pointerEvents = "none";
+
+  const railwayLayer = L.geoJSON(railways, {
+    pane: "railways",
+    interactive: false,
+    style: (feature) => ({
+      color: feature.properties.color || "#455a64",
+      weight: 4.8,
+      opacity: 0.9,
+    }),
+  }).addTo(map);
+
   state.cities = cities.features
     .map((feature) => feature.properties)
     .sort((a, b) => a.name.localeCompare(b.name, "ru"));
@@ -215,6 +218,7 @@ async function initMap() {
   state.oblastBounds = oblast ? L.geoJSON(oblast).getBounds() : regionLayer.getBounds();
   fitOblast();
   cityLayer.bringToFront();
+  railwayLayer.bringToFront();
   renderList();
 }
 
